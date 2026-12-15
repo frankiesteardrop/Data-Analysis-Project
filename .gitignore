@@ -11,3 +11,6 @@ __pycache__/
 # build artefacts
 reports/phase*/build/
 .DS_Store
+
+# phase 3 model binaries (small, regenerated from seed)
+models/phase3/

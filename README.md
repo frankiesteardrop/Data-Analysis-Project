@@ -56,6 +56,25 @@ Config: `configs/config.yaml` -> `phase2` (frozen before the first run). The **t
 | Figures (DR + clustering + diagnostics) | `figures/phase2/` |
 | Numbers | `reports/phase2/phase2_summary.json`, `reports/phase2/tables/` |
 
+## Reproduce Phase 3
+Step-by-step guide for beginners (commits, tests, troubleshooting, defence prep): [`docs/PHASE3_GUIDE_FA.md`](docs/PHASE3_GUIDE_FA.md). Automatic self-checks: `python tools/check_phase3.py --pre | --val | --post`.
+```bash
+pip install -r requirements.txt
+git add configs/config.yaml && git commit -m "phase3: freeze config"   # BEFORE the first run (pre-registration)
+python main_phase3.py --stage build --procs 2     # features for train/val/test, train-aug, TEST noise+gain conditions (cached in data/features3)
+python main_phase3.py --stage tune                # speaker-grouped CV (classical) + CNN grid on val -> configs/phase3_selection.json
+python main_phase3.py --stage fit                 # final models, both training regimes, 3 CNN seeds
+python main_phase3.py --stage test                # ONE-TIME test evaluation (refuses to run twice)
+python main_phase3.py --stage analyze             # CIs, Q1/Q2/Q3, error taxonomy, figures/phase3, reports/phase3/phase3_summary.json
+python tools/build_report.py --phase 3 --pdf      # fill reports/phase3/report_template.md -> reports/phase3.pdf
+```
+`python main_phase3.py --stage all` runs everything. `--quick` is a smoke test (tiny grids, 2 CNN epochs); it does not consume the one-time test lock and its summary
+is refused by the PDF builder. The speaker->fold assignment of the CV is saved in `configs/phase3_cv_folds.csv`. Rough CPU time: features 10-25 min, classical tuning 15-40 min, CNN 1-3 h. Tag when done: `git tag phase-3`.
+
+Phase-3 code: `src/p3_data.py` (feature cache), `p3_models.py` (classical models, speaker folds, CV), `p3_cnn.py` (CNN),
+`p3_eval.py` (metrics, speaker-cluster bootstrap), `p3_errors.py`, `pipeline3.py` (stages), `analysis3.py`, `phase3_figs.py`;
+tests in `tests/test_phase3.py` (synthetic features only; CNN test needs torch).
+
 ## Layout
 ```
 configs/config.yaml     seed, thresholds, paths      src/data_loader.py   download, SHA-256, validation

@@ -9,6 +9,7 @@ matplotlib>=3.8
 pyyaml>=6.0
 markdown>=3.5
 pytest>=8.0
-scikit-learn
+scikit-learn>=1.3,<1.11   # Phase 3 uses SVC(probability=True), deprecated from 1.9 and removed in 1.11
 umap-learn
 joblib
+torch>=2.2   # Phase 3 CNN (CPU build is enough; pip install torch --index-url https://download.pytorch.org/whl/cpu)
