@@ -105,3 +105,72 @@ phase2:
     figures_dir: figures/phase2
     tables_dir: reports/phase2/tables
     summary_json: reports/phase2/phase2_summary.json
+
+# ======================================================================================
+# Phase 3 -- predictive modelling and experimental design.
+# EVERYTHING BELOW IS FROZEN BEFORE THE FIRST PHASE-3 RUN (commit "phase3: freeze config").
+# Rules: (1) hyper-parameters are tuned with TRAIN (speaker-grouped CV) and VAL only;
+# (2) the TEST split is evaluated exactly once, by `--stage test`, after `configs/phase3_selection.json`
+# has been written; (3) changing a value after seeing results must be reported as exploratory.
+# ======================================================================================
+phase3:
+  seed: 42
+  classes: ["down", "go", "left", "no", "right", "stop", "up", "yes"]
+  selection_metric: macro_f1          # model selection ALWAYS by macro-F1 on clean held-out speakers (never accuracy)
+  train_regime_main: clean_plus_aug   # train = clean clips + ONE train-only augmented copy of each (Phase-2 augmentation, same seed)
+  train_regime_extra: clean_only      # same selected hyper-parameters, trained on clean clips only (robustness-of-conclusion check)
+  paths:
+    features_dir: data/features3
+    models_dir: models/phase3
+    figures_dir: figures/phase3
+    tables_dir: reports/phase3/tables
+    summary_json: reports/phase3/phase3_summary.json
+    selection_json: configs/phase3_selection.json
+    test_lock_json: reports/phase3/test_evaluation_record.json
+  # ---- evaluation conditions (TEST: used once; noise seed = seed + seed_offset, different from the Phase-2 val seeds)
+  conditions:
+    seed_offset: 7
+    noise_types: [white, pink, babble]
+    snr_db: [20.0, 10.0, 5.0, 0.0]
+    gain_db: [-20.0, -10.0, 10.0, 20.0]   # applied to the clean waveform, then clipped to [-1, 1] (as an int16 recorder would)
+  # ---- models. grids are ordered SIMPLEST FIRST; ties in the selection metric (|diff| < tie_eps) go to the earlier entry
+  random_baseline_reps: 200           # PROJECT_CARD baseline 0': uniform random guessing, mean over 200 repetitions (fixed seed)
+  tie_eps: 1.0e-4
+  cv:
+    n_splits: 5
+    group: speaker                   # folds never split a speaker; augmented copies inherit the speaker of their source clip
+  models:
+    lr_mfcc:                         # linear family
+      features: [mfcc]
+      grid: {C: [0.01, 0.1, 1.0, 10.0]}
+    svm_mfcc:                        # kernel family (non-linear, classical)
+      features: [mfcc]
+      grid: {C: [1.0, 10.0, 100.0], gamma: [scale, 0.01]}
+    hgb_mfcc_eng:                    # tree-ensemble family (MFCC summary + 16 engineered features)
+      features: [mfcc, eng]
+      grid: {learning_rate: [0.05, 0.1], max_leaf_nodes: [15, 31]}
+      fixed: {max_iter: 200, l2_regularization: 1.0}
+  primary_baseline_candidates: [lr_mfcc, svm_mfcc]   # the better of the two by CV macro-F1 is THE classical baseline of Q1
+  # ---- CNN on log-mel (64 x 101). selection on VAL macro-F1 (one speaker-disjoint split; too expensive for 5-fold CV)
+  cnn:
+    enabled: true
+    input_floor_top_db: 80           # per clip: log-mel values below (clip max - 80 dB) are raised to that floor (zero-padding gives -100 dB)
+    grid: {width: [16, 32], dropout: [0.2, 0.4]}
+    fixed: {lr: 0.002, weight_decay: 0.0001, batch_size: 64, max_epochs: 25, patience: 5}
+    seeds_main: [42, 43, 44]         # selected config trained with these seeds; seed 42 is the model used for CIs/confusion matrices
+    seeds_clean_only: [42]
+    threads: 4
+  # ---- uncertainty
+  bootstrap:
+    n_boot: 1000                     # cluster bootstrap: speakers are resampled with replacement
+    ci: 0.95
+    seed: 42
+  # ---- error analysis (thresholds frozen; computed from TRAIN statistics only)
+  errors:
+    short_sec: 0.75                  # valid duration below this = "short"
+    low_level_train_quantile: 0.10   # rms_dbfs below this TRAIN quantile = "low level"
+    confident_prob: 0.90             # wrong with max-probability >= this = "confident error"
+    n_confusable_pairs: 5            # confusable pairs are FIXED from VAL predictions of the same model (never from test)
+    n_worst_listing: 30
+  # ---- Q2: random clip split vs speaker-disjoint split, measured on train+val only (test never involved)
+  q2_split_gap: {model: svm_mfcc, n_splits: 5}
