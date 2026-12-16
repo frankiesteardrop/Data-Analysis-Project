@@ -1,0 +1,9 @@
+{
+  "evaluated_at": "2026-12-16 15:00:43",
+  "selection_sha256": "7dce54199ea14fb1767acecac8a6242a3eb3955e0a4f1aec50dc5415f30dd89c",
+  "phase3_config_sha256": "592a1760565e46e6ef8799260e868bc96e6b1b4eec0853903350e0b684f6ddc3",
+  "n_conditions": 17,
+  "rerun_allowed": false,
+  "was_rerun": false,
+  "quick": false
+}

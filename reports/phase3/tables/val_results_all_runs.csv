@@ -1,0 +1,13 @@
+model,run,regime,val_macro_f1,val_accuracy
+Majority,majority__clean_only,clean_only,0.023501762632197415,0.10376134889753567
+Uniform random,uniform_random__clean_only,clean_only,0.12494980181432841,0.12541504539559015
+LR (MFCC),lr_mfcc__clean_plus_aug,clean_plus_aug,0.6667680014118003,0.6679636835278858
+LR (MFCC),lr_mfcc__clean_only,clean_only,0.6664387950255253,0.669260700389105
+SVM-RBF (MFCC),svm_mfcc__clean_plus_aug,clean_plus_aug,0.6925497085578951,0.695201037613489
+SVM-RBF (MFCC),svm_mfcc__clean_only,clean_only,0.6942966557241943,0.6977950713359273
+HistGB (MFCC+eng),hgb_mfcc_eng__clean_plus_aug,clean_plus_aug,0.722893469799498,0.7224383916990921
+HistGB (MFCC+eng),hgb_mfcc_eng__clean_only,clean_only,0.7083606781738947,0.7120622568093385
+CNN (log-mel),cnn_logmel__clean_plus_aug__s42,clean_plus_aug,0.9748165735329837,0.9753566796368353
+CNN (log-mel),cnn_logmel__clean_plus_aug__s43,clean_plus_aug,0.9788112268980242,0.9792477302204928
+CNN (log-mel),cnn_logmel__clean_plus_aug__s44,clean_plus_aug,0.9469619342908548,0.9468223086900129
+CNN (log-mel),cnn_logmel__clean_only__s42,clean_only,0.9592712547826345,0.959792477302205
