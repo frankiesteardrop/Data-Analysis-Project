@@ -1,0 +1,95 @@
+{
+  "seed": 42,
+  "selection_metric": "macro_f1",
+  "tie_eps": 0.0001,
+  "models": {
+    "lr_mfcc": {
+      "family": "lr_mfcc",
+      "features": [
+        "mfcc"
+      ],
+      "params": {
+        "C": 1.0
+      },
+      "fixed": {},
+      "cv_macro_f1_mean": 0.6598557605719778,
+      "cv_macro_f1_sd": 0.016560010222392743,
+      "cv_fold_scores": [
+        0.6757703625780727,
+        0.6483222082837079,
+        0.662159356271947,
+        0.6749930154223027,
+        0.6380338603038583
+      ]
+    },
+    "svm_mfcc": {
+      "family": "svm_mfcc",
+      "features": [
+        "mfcc"
+      ],
+      "params": {
+        "C": 1.0,
+        "gamma": "scale"
+      },
+      "fixed": {},
+      "cv_macro_f1_mean": 0.6747187002250585,
+      "cv_macro_f1_sd": 0.011625007418982156,
+      "cv_fold_scores": [
+        0.6852986566995396,
+        0.6708051255570227,
+        0.6705603188194565,
+        0.6874803069569386,
+        0.6594490930923347
+      ]
+    },
+    "hgb_mfcc_eng": {
+      "family": "hgb_mfcc_eng",
+      "features": [
+        "mfcc",
+        "eng"
+      ],
+      "params": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31
+      },
+      "fixed": {
+        "max_iter": 200,
+        "l2_regularization": 1.0
+      },
+      "cv_macro_f1_mean": 0.7051353108034556,
+      "cv_macro_f1_sd": 0.004210437317365365,
+      "cv_fold_scores": [
+        0.7060478476336638,
+        0.6980508208983939,
+        0.7052264276547775,
+        0.7073415160937124,
+        0.7090099417367306
+      ]
+    }
+  },
+  "config_sha256_phase3": "592a1760565e46e6ef8799260e868bc96e6b1b4eec0853903350e0b684f6ddc3",
+  "created": "2026-12-15 16:39:34",
+  "quick_mode": false,
+  "tuned_after_test_evaluation": false,
+  "git_head": "925b26d04ba425cfb854c66d6e4ac9f24aa0d469",
+  "config_yaml_uncommitted_changes": false,
+  "primary_baseline": "svm_mfcc",
+  "primary_baseline_rule": "higher mean speaker-grouped CV macro-F1 among lr_mfcc, svm_mfcc",
+  "cnn": {
+    "params": {
+      "width": 32,
+      "dropout": 0.2
+    },
+    "fixed": {
+      "lr": 0.002,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "max_epochs": 25,
+      "patience": 5
+    },
+    "val_macro_f1_at_selection": 0.9748165735329837,
+    "best_epoch": 25,
+    "n_params": 241640,
+    "criterion": "val macro-F1 (clean), single seed"
+  }
+}

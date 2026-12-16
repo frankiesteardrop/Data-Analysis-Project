@@ -1,0 +1,5 @@
+model,grid_index,params,fold_scores,cv_macro_f1_mean,cv_macro_f1_sd,n_folds,selected
+hgb_mfcc_eng,0,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 15}",0.6975;0.6965;0.6769;0.6996;0.6964,0.6933823333782768,0.009285721162734791,5,False
+hgb_mfcc_eng,1,"{""learning_rate"": 0.05, ""max_leaf_nodes"": 31}",0.7015;0.7018;0.6875;0.7087;0.6915,0.698211661586503,0.008579620562333507,5,False
+hgb_mfcc_eng,2,"{""learning_rate"": 0.1, ""max_leaf_nodes"": 15}",0.7146;0.7001;0.6892;0.7214;0.6947,0.7039882591522997,0.013558152153872984,5,False
+hgb_mfcc_eng,3,"{""learning_rate"": 0.1, ""max_leaf_nodes"": 31}",0.7060;0.6981;0.7052;0.7073;0.7090,0.7051353108034556,0.004210437317365365,5,True

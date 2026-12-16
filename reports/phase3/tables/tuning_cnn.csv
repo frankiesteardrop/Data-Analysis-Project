@@ -1,0 +1,5 @@
+model,grid_index,params,val_macro_f1,best_epoch,epochs_run,n_params,selected
+cnn_logmel,0,"{""width"": 16, ""dropout"": 0.2}",0.9632149351590245,21,25,60920,False
+cnn_logmel,1,"{""width"": 16, ""dropout"": 0.4}",0.961820746975788,13,18,60920,False
+cnn_logmel,2,"{""width"": 32, ""dropout"": 0.2}",0.9748165735329837,25,25,241640,True
+cnn_logmel,3,"{""width"": 32, ""dropout"": 0.4}",0.9681539497501206,19,24,241640,False
