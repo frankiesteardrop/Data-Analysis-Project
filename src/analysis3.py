@@ -314,6 +314,45 @@ def run(cfg, make_figures=True):
         S["cnn_seed"] = {"n_seeds": len(seeds), "clean_mean": float(cl["mean"]), "clean_sd": float(cl["sd"]),
                          "max_sd_any_condition": float(seed_df["sd"].max()),
                          "clean_range": float(max(cl[f"seed{s}"] for s in seeds if f"seed{s}" in cl) - min(cl[f"seed{s}"] for s in seeds if f"seed{s}" in cl))}
+    # ---- EXPLORATORY (added after seeing the test results; descriptive, no CI): is the "CNN loses less under noise" advantage
+    #      the same for every training seed? The Q1 CIs above describe speaker sampling for seed 42 only.
+    S["cnn_seed_drop"] = {}
+    if cnn_f:
+        kb = key_of(base_f, "clean_plus_aug", cfg, sel)
+        f1_of = lambda key, cn: float(V.macro_f1_conf(V.confusion(yte, test_pred[cn][key].argmax(1), K)))
+        rows_sd = []
+        for tt in ntypes:
+            cn = f"{tt}_0dB"
+            if cn not in test_pred:
+                continue
+            b_clean, b0 = f1_of(kb, "clean"), f1_of(kb, cn)
+            advs, f1s = [], []
+            for sd in p3["cnn"]["seeds_main"]:
+                ks = f"cnn_logmel__clean_plus_aug__s{sd}"
+                if ks not in test_pred[cn]:
+                    continue
+                c_clean, c0 = f1_of(ks, "clean"), f1_of(ks, cn)
+                adv = (b_clean - b0) - (c_clean - c0)
+                advs.append(adv); f1s.append(c0)
+                rows_sd.append({"noise": tt, "seed": sd, "CNN F1 clean": round(c_clean, 3), "CNN F1 @0dB": round(c0, 3),
+                                "CNN drop": round(c_clean - c0, 3), "baseline drop": round(b_clean - b0, 3),
+                                "baseline drop - CNN drop": round(adv, 3), "CNN F1@0dB - baseline F1@0dB": round(c0 - b0, 3)})
+            if advs:
+                k_pos = int(sum(a > 0 for a in advs))
+                S["cnn_seed_drop"][tt] = {"n_seeds": len(advs), "n_positive": k_pos, "min_adv": f3(min(advs)), "max_adv": f3(max(advs)),
+                                          "min_f1_0db": f3(min(f1s)), "baseline_f1_0db": f3(b0), "all_above_baseline": bool(min(f1s) > b0)}
+                if k_pos == len(advs):
+                    dirtxt = "مثبت است، یعنی در همه‌ی seedها CNN کمتر از baseline افت می‌کند. "
+                elif k_pos == 0:
+                    dirtxt = "در هیچ seed مثبت نیست، یعنی هیچ seedی در «کمتر افت‌کردن» از baseline بهتر نیست. "
+                else:
+                    dirtxt = f"فقط در {k_pos} از {len(advs)} seed مثبت است؛ پس این برتری به seed وابسته است و نباید قطعی تلقی شود. "
+                S["verdict"][f"seed_{tt}"] = (
+                    f"نویز {tt} (۰ dB): اختلاف افت‌ها (افت baseline منهای افت CNN؛ مثبت یعنی CNN کمتر افت می‌کند) برای seedهای مختلف بین "
+                    f"{f3(min(advs))} و {f3(max(advs))} است و " + dirtxt
+                    + f"مقدار مطلق F1 در ۰ dB: کمینه‌ی CNN روی seedها {f3(min(f1s))} در برابر baseline {f3(b0)} — "
+                    + ("در همه‌ی seedها CNN از baseline بالاتر است." if min(f1s) > b0 else "دست‌کم یک seed از baseline بالاتر نیست."))
+        pd.DataFrame(rows_sd).to_csv(tdir / "seed_drop_0dB.csv", index=False)
     S["fold_dispersion"] = {n: {"mean": s["cv_macro_f1_mean"], "sd": s["cv_macro_f1_sd"],
                                 "min": float(min(s["cv_fold_scores"])), "max": float(max(s["cv_fold_scores"]))} for n, s in sel["models"].items()}
 
